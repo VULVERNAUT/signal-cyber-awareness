@@ -341,7 +341,7 @@ body:has(.chat-dialog[open]){overflow:hidden}
 .compare-row meter{display:block;width:100%;height:11px;appearance:none;border:none;margin-top:5px;background:#293451;border-radius:6px}
 .compare-row meter::-webkit-meter-bar{height:11px;background:#293451;border:0;border-radius:6px}
 .compare-row meter::-webkit-meter-optimum-value{background:#a6a1d0;border-radius:6px}
-.compare-row.is-latest meter::-webkit-meter-optimum-value{background:var(--ice)}
+.compare-row:last-child meter::-webkit-meter-optimum-value{background:var(--ice)}
 .compare-row meter::-moz-meter-bar{background:var(--ice);border-radius:6px}
 #compare-delta{margin:12px 0 0;font-size:.94rem;color:var(--text)}.data-heading{margin-bottom:18px}.data-heading h2{margin:5px 0 0}
 .analytics .data-highlights{margin-bottom:14px}.source-note{font-size:.87rem}.sources a{overflow-wrap:anywhere}
@@ -382,11 +382,6 @@ html[lang=kk] .hero h1{white-space:normal;font-size:clamp(2.5rem,5.1vw,5.2rem)}
 .rank-item progress{display:block;appearance:none;width:100%;height:5px;border:0;border-radius:9px;margin-top:4px;overflow:hidden;background:#2b3650}
 .rank-item progress::-webkit-progress-bar{background:#2b3650}.rank-item progress::-webkit-progress-value{background:#86dce5;border-radius:9px}.rank-item progress::-moz-progress-bar{background:#86dce5;border-radius:9px}
 .compare-row.unreported strong{font-weight:500;color:var(--muted);font-size:.85rem}
-.compare-series h4{font-size:.9rem;margin:0 0 8px;color:var(--text)}
-.compare-series+.compare-series{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
-.compare-series .compare-row:last-child{margin-bottom:0}
-.compare-series[data-series="spoofing"] meter::-webkit-meter-optimum-value{background:#87b7cf}
-.compare-series[data-series="spoofing"] meter::-moz-meter-bar{background:#87b7cf}
 .compare-row.compare-supplement{padding-bottom:8px;border-bottom:1px dashed var(--line)}
 .compare-supplement>a,.compare-sources a{color:var(--accent);text-underline-offset:.14em}
 .compare-supplement>a,.compare-sources{font-size:.88rem}
