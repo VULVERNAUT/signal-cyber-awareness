@@ -8,6 +8,7 @@
   const countLabel=y=>y<=2022?t('Пострадавшие','Жәбірленушілер'):t('Обращения','Өтініштер');
   const unavailable=t('Нет отдельной строки в годовом отчёте','Жылдық есепте жеке жол жоқ');
   const noticeLabel=t('Отдельное уведомление IC3','IC3-тің бөлек хабарламасы');
+  const annualLabel=(c,y)=>c.spoofing?.[y]?'Фишинг':c.label;
   let sort='complaints',direction=-1,rank='loss';
   function shown(value,key){
     if(value==null)return unavailable;
@@ -15,7 +16,7 @@
   }
   function filtered(){
     const term=normalize(query.value),y=year.value;
-    return categories.filter(c=>(group.value==='all'||c.group===group.value)&&normalize(c.label+' '+c.years[y].english).includes(term))
+    return categories.filter(c=>(group.value==='all'||c.group===group.value)&&normalize(annualLabel(c,y)+' '+c.years[y].english).includes(term))
       .sort((a,b)=>{
         if(sort==='label')return direction*a.label.localeCompare(b.label,kk?'kk':'ru');
         const left=a.years[y][sort],right=b.years[y][sort];
@@ -23,36 +24,62 @@
         return direction*(left-right);
       });
   }
+  function compareRow(y,value,key,max,notice,seriesLabel){
+    const row=el('div',null,'compare-row');
+    row.classList.toggle('is-latest',y===years.at(-1));
+    const line=el('div');line.append(el('span',String(y)),el('strong',comparisonValue(value,key,notice)));row.append(line);
+    if(value!=null){
+      const meter=document.createElement('meter');meter.min=0;meter.max=max;meter.value=value;
+      const unit=key==='loss'?t('Потери','Шығын'):countLabel(y);
+      meter.setAttribute('aria-label',[seriesLabel,y,unit].join(' · '));
+      meter.setAttribute('aria-valuetext',shown(value,key));row.append(meter);
+    }else if(notice){
+      row.classList.add('compare-supplement');
+      row.append(link(noticeLabel,notice.url));
+    }else row.classList.add('unreported');
+    return row;
+  }
   function compare(){
     const c=categories.find(x=>x.id===category.value),key=metric.value;
-    const supplement=c.supplement;
-    const values=years.map(y=>c.years[y][key]),max=Math.max(1,...values.filter(v=>v!=null));
+    const {supplement,spoofing}=c;
+    const max=Math.max(1,...years.map(y=>c.years[y][key]??0),...Object.values(spoofing||{}).map(record=>record[key]));
     $('#compare-heading').textContent=c.label;
     const bars=$('#compare-bars');bars.replaceChildren();
-    for(const [i,y] of years.entries()){
-      const v=values[i],row=el('div',null,'compare-row');
-      const notice=v==null&&supplement?.notice.year===y?supplement.notice:null;
-      const value=comparisonValue(v,key,notice);
-      const line=el('div');line.append(el('span',String(y)),el('strong',value));row.append(line);
-      if(v!=null){
-        const meter=document.createElement('meter');meter.min=0;meter.max=max;meter.value=v;
-        meter.setAttribute('aria-label',y+' · '+(key==='loss'?t('Потери','Шығын'):countLabel(y)));
-        meter.setAttribute('aria-valuetext',shown(v,key));row.append(meter);
-      }else if(notice){
-        row.classList.add('compare-supplement');
-        row.append(link(noticeLabel,notice.url));
-      }else row.classList.add('unreported');
-      bars.append(row);
+    if(spoofing){
+      const early=years.filter(y=>Object.hasOwn(spoofing,y));
+      const combined=years.filter(y=>!Object.hasOwn(spoofing,y));
+      const series=[
+        {id:'phishing',label:t('Фишинг','Фишинг'),years:early,records:c.years},
+        {id:'spoofing',label:t('Подмена отправителя','Жіберушіні қолдан жасау'),years:early,records:spoofing},
+        {id:'combined',label:t('Фишинг и подмена вместе','Фишинг пен жіберушіні қолдан жасау бірге'),years:combined,records:c.years}
+      ];
+      for(const group of series){
+        const section=el('section',null,'compare-series');
+        section.dataset.series=group.id;
+        section.append(el('h4',group.label+' · '+group.years[0]+'–'+group.years.at(-1)));
+        for(const y of group.years)section.append(compareRow(y,group.records[y][key],key,max,null,group.label));
+        bars.append(section);
+      }
+    }else{
+      for(const y of years){
+        const value=c.years[y][key],notice=value==null&&supplement?.notice.year===y?supplement.notice:null;
+        bars.append(compareRow(y,value,key,max,notice,c.label));
+      }
     }
     const last=years.at(-1),prev=years.at(-2),a=c.years[prev][key],b=c.years[last][key];
     const diff=b-a,sign=diff>0?'+':diff<0?'−':'';
     const trend=prev+' → '+last+': '+sign+shown(Math.abs(diff),key)+(a?' ('+sign+short.format(100*Math.abs(diff)/a)+'%)':'')+'.';
     let note='';
-    if(c.id==='phishing')note=t('До 2023 года здесь только фишинг. Подмена отправителя публиковалась отдельно.','2023 жылға дейін тек фишинг көрсетілген. Жіберушіні қолдан жасау бөлек санат болған.');
+    if(spoofing)note=t('С 2023 года IC3 публикует один показатель Phishing/Spoofing.','2023 жылдан бастап IC3 Phishing/Spoofing көрсеткішін бірге жариялайды.');
     if(['card-check','data-breach','real-estate','malware'].includes(c.id))note=t('Название или охват категории менялись. Исходное название приведено в таблице за выбранный год.','Санаттың атауы немесе қамту аясы өзгерген. Түпнұсқа атауы таңдалған жылдың кестесінде берілген.');
-    if(key==='complaints')note+=' '+t('До 2023 года IC3 считал пострадавших, затем — обращения.','2023 жылға дейін IC3 жәбірленушілерді, кейін өтініштерді санаған.');
+    if(key==='complaints')note+=' '+t('В годовых отчётах до 2023 года указано число пострадавших, затем — число обращений.','2023 жылға дейінгі жылдық есептерде жәбірленушілер саны, кейін өтініштер саны көрсетілген.');
     $('#compare-delta').textContent=(a!=null&&b!=null?trend+' ':'')+note.trim();
-    const refs=$('#compare-sources');refs.replaceChildren();refs.hidden=!supplement;
+    const refs=$('#compare-sources');refs.replaceChildren();refs.hidden=!supplement&&!spoofing;
+    if(spoofing){
+      const early=link(t('Отчёт IC3 · 2020–2022','IC3 есебі · 2020–2022'),reports[2022].url+'#page='+(key==='loss'?24:23));
+      const later=link(t('Отчёт IC3 · 2023–2025','IC3 есебі · 2023–2025'),reports[2025].url+'#page='+(key==='loss'?26:25));
+      const sources=el('p',null,'sources');sources.append(early,later);refs.append(sources);
+    }
     if(supplement){
       const {notice,fcc}=supplement;
       const {from,to,complaints,approximateLoss}=notice.earlier;
@@ -84,8 +111,9 @@
       const header=el('span',null,'rank-caption');
       const suffix=rank==='loss'&&value>=1e9?t(' млрд $',' млрд $'):rank==='loss'&&value>=1e6?t(' млн $',' млн $'):'';
       const formatted=suffix?short.format(value/(value>=1e9?1e9:1e6))+suffix:shown(value,rank);
-      header.append(el('span',c.label),el('strong',formatted));
-      a.setAttribute('aria-label',c.label+' · '+shown(value,rank)+' · '+t('Сравнить по годам','Жылдар бойынша салыстыру'));
+      const label=annualLabel(c,y);
+      header.append(el('span',label),el('strong',formatted));
+      a.setAttribute('aria-label',label+' · '+shown(value,rank)+' · '+t('Сравнить по годам','Жылдар бойынша салыстыру'));
       const bar=document.createElement('progress');bar.max=maximum;bar.value=value;bar.setAttribute('aria-hidden','true');
       a.append(header,bar);a.addEventListener('click',()=>{
         category.value=c.id;metric.value=rank;compare();$('#category-title').focus({preventScroll:true});
@@ -96,8 +124,12 @@
   function table(){
     const y=year.value,rows=filtered(),body=$('#data-rows');body.replaceChildren();
     for(const c of rows){
-      const v=c.years[y],row=el('tr'),label=el('th',c.label);label.scope='row';
+      const v=c.years[y],row=el('tr'),label=el('th',annualLabel(c,y));label.scope='row';
       label.append(el('span',v.english||unavailable));
+      if(c.spoofing?.[y]){
+        const compareLink=link(t('Сравнить с подменой отправителя','Жіберушіні қолдан жасаумен салыстыру'),'data.html?year='+y+'&category='+c.id+'#category-compare');
+        const details=el('span');details.append(compareLink);label.append(details);
+      }
       if(c.supplement?.notice.year===Number(y)){
         const chart=link(t('Данные из уведомления IC3','IC3 хабарламасындағы деректер'),'data.html?year='+y+'&category='+c.id+'#category-compare');
         const note=el('span');note.append(chart);label.append(note);
@@ -124,7 +156,7 @@
   $$('[data-sort]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.sort;direction=k===sort?-direction:k==='label'?1:-1;sort=k;table();}));
   $('#export').addEventListener('click',()=>{
     const y=year.value;
-    const records=[[t('Год','Жыл'),t('Категория','Санат'),t('Оригинальное название','Түпнұсқа атауы'),countLabel(y),t('Потери, долл. США','Шығын, АҚШ доллары')],...filtered().map(c=>{const v=c.years[y];return [y,c.label,v.english,v.complaints??'',v.loss??''];})];
+    const records=[[t('Год','Жыл'),t('Категория','Санат'),t('Оригинальное название','Түпнұсқа атауы'),countLabel(y),t('Потери, долл. США','Шығын, АҚШ доллары')],...filtered().map(c=>{const v=c.years[y];return [y,annualLabel(c,y),v.english,v.complaints??'',v.loss??''];})];
     const csv='\ufeff'+records.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
     const a=link('CSV',url);a.download='signal-ic3-'+y+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
