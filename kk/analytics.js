@@ -6,7 +6,8 @@
   const numberFormat=options=>kk?kazakhNumbers(options):new Intl.NumberFormat('ru-RU',options);
   const exact=numberFormat({maximumFractionDigits:3}),short=numberFormat({maximumFractionDigits:2});
   const countLabel=y=>y<=2022?t('Пострадавшие','Жәбірленушілер'):t('Обращения','Өтініштер');
-  const unavailable=t('Нет отдельной строки','Жеке санат жоқ');
+  const unavailable=t('Нет отдельной строки в годовом отчёте','Жылдық есепте жеке жол жоқ');
+  const noticeLabel=t('Отдельное уведомление IC3','IC3-тің бөлек хабарламасы');
   let sort='complaints',direction=-1,rank='loss';
   function shown(value,key){
     if(value==null)return unavailable;
@@ -24,16 +25,22 @@
   }
   function compare(){
     const c=categories.find(x=>x.id===category.value),key=metric.value;
+    const supplement=c.supplement;
     const values=years.map(y=>c.years[y][key]),max=Math.max(1,...values.filter(v=>v!=null));
     $('#compare-heading').textContent=c.label;
     const bars=$('#compare-bars');bars.replaceChildren();
     for(const [i,y] of years.entries()){
       const v=values[i],row=el('div',null,'compare-row');
-      const line=el('div');line.append(el('span',String(y)),el('strong',shown(v,key)));row.append(line);
+      const notice=v==null&&supplement?.notice.year===y?supplement.notice:null;
+      const value=comparisonValue(v,key,notice);
+      const line=el('div');line.append(el('span',String(y)),el('strong',value));row.append(line);
       if(v!=null){
         const meter=document.createElement('meter');meter.min=0;meter.max=max;meter.value=v;
         meter.setAttribute('aria-label',y+' · '+(key==='loss'?t('Потери','Шығын'):countLabel(y)));
         meter.setAttribute('aria-valuetext',shown(v,key));row.append(meter);
+      }else if(notice){
+        row.classList.add('compare-supplement');
+        row.append(link(noticeLabel,notice.url));
       }else row.classList.add('unreported');
       bars.append(row);
     }
@@ -45,6 +52,26 @@
     if(['card-check','data-breach','real-estate','malware'].includes(c.id))note=t('Название или охват категории менялись. Исходное название приведено в таблице за выбранный год.','Санаттың атауы немесе қамту аясы өзгерген. Түпнұсқа атауы таңдалған жылдың кестесінде берілген.');
     if(key==='complaints')note+=' '+t('До 2023 года IC3 считал пострадавших, затем — обращения.','2023 жылға дейін IC3 жәбірленушілерді, кейін өтініштерді санаған.');
     $('#compare-delta').textContent=(a!=null&&b!=null?trend+' ':'')+note.trim();
+    const refs=$('#compare-sources');refs.replaceChildren();refs.hidden=!supplement;
+    if(supplement){
+      const {notice,fcc}=supplement;
+      const {from,to,complaints,approximateLoss}=notice.earlier;
+      const period=from+'–'+to;
+      const amount=short.format(approximateLoss/1e6)+' млн $';
+      const total=el('p',t('Общий итог IC3 за '+period+' годы — '+exact.format(complaints)+' обращений и около '+amount+' потерь. ',
+        'IC3-тің '+period+' жылдардағы жиынтығы — '+exact.format(complaints)+' өтініш, шығын шамамен '+amount+'. '));
+      total.append(link(noticeLabel,notice.url));
+      const other=el('p',t('FCC в '+fcc.year+' году получила около '+exact.format(fcc.approximateComplaints)+' жалоб на подмену SIM или перенос номера. У FCC свой учёт жалоб. ',
+        'FCC '+fcc.year+' жылы SIM-картаны ауыстыру немесе нөмірді көшіру алаяқтығы туралы шамамен '+exact.format(fcc.approximateComplaints)+' шағым алған. FCC шағымдарды бөлек есептейді. '));
+      other.append(link(t('Документ FCC, прим. 13','FCC құжаты, 13-ескертпе'),fcc.url));
+      refs.append(total,other);
+    }
+  }
+  function comparisonValue(annual,key,notice){
+    if(!notice)return shown(annual,key);
+    if(key==='complaints')return exact.format(notice.complaints)+t(' обращений',' өтініш');
+    const floor=short.format(notice.lossLowerBound/1e6)+' млн $';
+    return t('Более '+floor,floor+'-дан астам');
   }
   function ranking(){
     const y=year.value,ranking=$('#rank-list');
@@ -70,7 +97,12 @@
     const y=year.value,rows=filtered(),body=$('#data-rows');body.replaceChildren();
     for(const c of rows){
       const v=c.years[y],row=el('tr'),label=el('th',c.label);label.scope='row';
-      label.append(el('span',v.english||unavailable));row.append(label,el('td',v.complaints==null?'—':exact.format(v.complaints)),el('td',v.loss==null?'—':exact.format(v.loss)));body.append(row);
+      label.append(el('span',v.english||unavailable));
+      if(c.supplement?.notice.year===Number(y)){
+        const chart=link(t('Данные из уведомления IC3','IC3 хабарламасындағы деректер'),'data.html?year='+y+'&category='+c.id+'#category-compare');
+        const note=el('span');note.append(chart);label.append(note);
+      }
+      row.append(label,el('td',v.complaints==null?'—':exact.format(v.complaints)),el('td',v.loss==null?'—':exact.format(v.loss)));body.append(row);
     }
     if(!rows.length){const row=el('tr'),td=el('td',t('Совпадений нет. Измените запрос или группу.','Ештеңе табылмады. Сұрауды немесе топты өзгертіңіз.'));td.colSpan=3;row.append(td);body.append(row);}
     $('#table-status').textContent=y+' · '+t('Показано тем: ','Көрсетілген тақырыптар: ')+rows.length+' / '+categories.length;
@@ -98,7 +130,9 @@
     const a=link('CSV',url);a.download='signal-ic3-'+y+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
   year.addEventListener('change',selectYear);group.addEventListener('change',table);query.addEventListener('input',table);
-  const linkedYear=new URLSearchParams(location.search).get('year');
+  const params=new URLSearchParams(location.search),linkedYear=params.get('year');
   if(years.map(String).includes(linkedYear))year.value=linkedYear;
+  if(categories.some(c=>c.id===params.get('category')))category.value=params.get('category');
+  if(['complaints','loss'].includes(params.get('metric')))metric.value=params.get('metric');
   [metric,category].forEach(x=>x.addEventListener('change',compare));selectYear();compare();
 })();
