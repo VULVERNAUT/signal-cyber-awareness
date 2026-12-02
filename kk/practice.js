@@ -111,19 +111,5 @@
     if(location.hash.startsWith('#practice-')) openRoute(location.hash.slice(10));
     else if(!location.hash){panel.hidden=true;picker.hidden=false;transfer?.clear();}
   });
-  const fragments=Array.from(document.querySelectorAll('[data-clue]'));
-  const check=document.getElementById('grade-clues');
-  const result=document.getElementById('clue-result');
-  for(const b of fragments)b.addEventListener('click',()=>{
-    b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));result.replaceChildren();
-    for(const f of fragments)f.classList.remove('clue-missed','clue-correct');
-  });
-  check.addEventListener('click',()=>{
-    const selected=fragments.map(b=>b.getAttribute('aria-pressed')==='true');
-    if(!selected.some(Boolean)){result.textContent='Алдымен хабарламаның кемінде бір бөлігін таңдаңыз.';return;}
-    const right=selected.every((on,i)=>on===(i>=2));
-    fragments.forEach((f,i)=>{f.classList.toggle('clue-correct',i>=2&&selected[i]);f.classList.toggle('clue-missed',i>=2&&!selected[i]);});
-    result.replaceChildren(el('strong',right?'Екі белгіні де таптыңыз.':'Соңғы екі сөйлемге назар аударыңыз.'),el('p','Тапсырыстың күшін жоямыз деген сөз сізді асықтырады. Карта деректерін хабарламадағы сілтеме арқылы енгізсеңіз, төлемді өзіңіз білетін қолданбадан тыс жерде жасайсыз. Жеткізу қолданбасын өзіңіз ашып, тапсырыстағы соманы тексеріңіз.'),link(...sources.ftc));
-  });
 })();
 
