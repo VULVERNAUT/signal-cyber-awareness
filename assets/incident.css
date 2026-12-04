@@ -1,0 +1,181 @@
+.bank-simulation {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  gap: clamp(22px, 5vw, 76px);
+  align-items: start;
+  margin-block: clamp(48px, 7vw, 94px);
+  scroll-margin-top: 20px;
+}
+
+.bank-overview h2,
+.incident-first h2 {
+  margin-bottom: 12px;
+}
+
+.bank-overview p {
+  max-width: 38ch;
+}
+
+.bank-console {
+  padding: clamp(14px, 3vw, 30px);
+  border-color: #415375;
+}
+
+.bank-screen {
+  --screen-accent: var(--ice);
+  padding: clamp(16px, 2.7vw, 26px);
+  border: 1px solid #354b68;
+  border-radius: 12px;
+  background: #0a1327;
+}
+
+.bank-screen[data-bank-tone="review"] { --screen-accent: #f4cf92; }
+.bank-screen[data-bank-tone="risk"] { --screen-accent: #ffb7bd; }
+
+.bank-screen-label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+  color: var(--screen-accent);
+  font-size: .86rem;
+  font-weight: 700;
+}
+
+.bank-screen-label span {
+  flex: 0 0 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 13px currentColor;
+}
+
+.bank-screen h3 {
+  font-size: clamp(1.32rem, 2.5vw, 1.98rem);
+  margin-bottom: 10px;
+}
+
+.bank-screen p:last-child {
+  margin-bottom: 0;
+}
+
+.bank-screen blockquote {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-inline-start: 2px solid var(--screen-accent);
+  background: #151f37;
+  line-height: 1.55;
+}
+
+.bank-start {
+  margin-top: 16px;
+}
+
+.bank-choice-title,
+.bank-review h4 {
+  margin: 18px 0 9px;
+  font-size: 1rem;
+}
+
+.bank-choices {
+  display: grid;
+  gap: 8px;
+}
+
+.bank-choice {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid #4c5e80;
+  border-radius: 8px;
+  background: #192640;
+  color: var(--text);
+  font-weight: 650;
+  line-height: 1.4;
+  text-align: start;
+}
+
+.bank-choice:hover {
+  border-color: var(--ice);
+  background: #203452;
+}
+
+.bank-review ol,
+.incident-detail ul,
+.incident-detail ol {
+  margin: 10px 0 16px;
+  padding-inline-start: 1.3rem;
+}
+
+.bank-review li + li,
+.incident-detail li + li {
+  margin-top: 10px;
+}
+
+.bank-review li p {
+  margin: 3px 0 0;
+}
+
+.bank-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.incident-first {
+  margin-bottom: 30px;
+}
+
+.incident-priorities {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.incident-priorities > li {
+  padding: 16px 16px 16px 18px;
+  border-inline-start: 2px solid var(--ice);
+  background: var(--panel);
+}
+
+.incident-priorities a {
+  color: var(--ice);
+  font-weight: 750;
+  text-underline-offset: 3px;
+}
+
+.incident-priorities p {
+  margin: 8px 0 0;
+}
+
+.incident-follow-up {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: 14px;
+  margin-top: clamp(24px, 5vw, 48px);
+}
+
+.incident-detail {
+  padding: clamp(16px, 2.8vw, 28px);
+  scroll-margin-top: 16px;
+}
+
+.incident-detail h2 {
+  font-size: clamp(1.45rem, 2.8vw, 2.12rem);
+}
+
+.incident-detail li {
+  line-height: 1.6;
+}
+
+@media (max-width: 760px) {
+  .bank-simulation,
+  .incident-priorities,
+  .incident-follow-up {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -133,15 +133,16 @@ if(guideQuery) {
 }
 const planCards=$$('[data-plan]');
 if(planCards.length) {
-  function selectPlan(scroll=false) {
-    const active=planCards.find(card=>location.hash==='#'+card.id)||planCards[0];
+  function selectPlan() {
+    const requested=planCards.find(card=>location.hash==='#'+card.id);
+    const active=requested||(location.hash&&planCards.find(card=>!card.hidden))||planCards[0];
     planCards.forEach(card=>{card.hidden=card!==active;});
     $$('[data-plan-link]').forEach(item=>{
       if(item.hash==='#'+active.id) item.setAttribute('aria-current','location');
       else item.removeAttribute('aria-current');
     });
-    if(scroll) active.scrollIntoView({block:'start'});
+    if(requested) requested.scrollIntoView({block:'start'});
   }
-  selectPlan(Boolean(location.hash));
-  addEventListener('hashchange',()=>selectPlan(true));
+  selectPlan();
+  addEventListener('hashchange',selectPlan);
 }
