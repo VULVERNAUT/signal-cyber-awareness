@@ -5,9 +5,13 @@
   const panels = Array.from(document.querySelectorAll('[data-clue-case]'));
   const kk = document.documentElement.lang === 'kk';
   const say = (ru, kz) => kk ? kz : ru;
-  picker.addEventListener('change', () => {
+  function selectCase() {
+    const selectionLabel = picker.parentElement.querySelector('.selection-label');
+    if (selectionLabel) selectionLabel.textContent = picker.selectedOptions[0].textContent;
     for (const panel of panels) panel.hidden = panel.dataset.clueCase !== picker.value;
-  });
+  }
+  picker.addEventListener('change', selectCase);
+  selectCase();
   for (const panel of panels) {
     const fragments = Array.from(panel.querySelectorAll('[data-clue]'));
     const result = panel.querySelector('.clue-result');

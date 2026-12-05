@@ -333,6 +333,13 @@ body:has(.chat-dialog[open]){overflow:hidden}
 .clue-selector{display:grid;gap:6px;max-width:26rem;margin-top:20px}
 .clue-selector select{width:100%;min-height:42px;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text)}
 .clue-wrong{box-shadow:inset 4px 0 #ffabae}
+.wrapped-select{position:relative;display:block;min-width:0}
+.wrapped-select select{width:100%}
+.selection-label:empty{display:none}
+.selection-label:not(:empty){display:grid;grid-template-columns:minmax(0,1fr) 8px;align-items:center;gap:10px;padding:9px 12px;min-height:47px;line-height:1.4;background:#0a1328;border:1px solid #536282;border-radius:9px;color:var(--text);overflow-wrap:anywhere}
+.selection-label:not(:empty)::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.wrapped-select:has(.selection-label:not(:empty)) select{position:absolute;inset:0;z-index:1;width:100%;height:100%;opacity:0;cursor:pointer}
+.wrapped-select select:focus-visible+.selection-label{outline:2px solid var(--ice);outline-offset:2px}
 .clue-result:not(:empty),.clue-feedback{margin-top:16px}.clue-feedback p{margin:6px 0}.clue-feedback a{color:var(--accent)}
 .guide-sources{margin:38px 0 6px;border-top:1px solid var(--line);padding-top:28px}
 .guide-sources ul{columns:2;column-gap:30px;padding-left:20px}.guide-sources li{break-inside:avoid;margin:0 0 10px}.guide-sources a{color:var(--accent)}
@@ -372,7 +379,7 @@ html[lang=kk] .hero h1{white-space:normal;font-size:clamp(2.5rem,5.1vw,5.2rem)}
 .trend-axis{display:flex;flex-direction:column;justify-content:space-between;padding:24px 0 28px;font:600 .7rem/1 sans-serif;color:var(--muted)}
 .trend-series{flex:1;min-width:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
 .trend-year{min-width:0;display:grid;grid-template-rows:24px 138px 28px;justify-items:center;align-items:center;background:none;color:var(--muted);border:0;padding:0;border-radius:6px;cursor:pointer;font-variant-numeric:tabular-nums}
-.trend-year strong{font-size:clamp(.7rem,1.2vw,.93rem);color:var(--text)}.trend-year span{font-size:.8rem}
+.trend-year strong{font-size:clamp(.7rem,1.2vw,.93rem);color:var(--text);white-space:nowrap}.trend-year span{font-size:.8rem}
 .trend-year svg{height:100%;width:100%;border-bottom:1px solid #52617d;background:linear-gradient(to bottom,#38435c 1px,transparent 1px,transparent 50%,#38435c 50%,transparent calc(50% + 1px))}
 .trend-year rect{fill:#a398db}.trend-year[aria-pressed=true] rect,.trend-year:hover rect{fill:#84e6ed}
 .trend-year[aria-pressed=true] span{color:#a0f0f3;font-weight:800}
@@ -390,6 +397,11 @@ html[lang=kk] .hero h1{white-space:normal;font-size:clamp(2.5rem,5.1vw,5.2rem)}
 .compare-sources{margin-top:13px}
 .compare-sources p{margin:0 0 8px;line-height:1.5}
 @media(max-width:820px){.figure-grid{grid-template-columns:1fr}.trend-year{grid-template-rows:23px 120px 27px}}
+@media(max-width:380px){
+  .figure-card:has(.trend-plot){padding-inline:12px}
+  .trend-plot{gap:4px}
+  .trend-series{gap:1px}
+}
 
 /* The field guide and practice share an instrument panel and opposing signal tracks. */
 .chapter{position:relative;isolation:isolate;overflow:hidden;border-bottom:1px solid #35354c;background:radial-gradient(ellipse at 72% 40%,#191832,transparent 56%),#0a1020}
@@ -436,7 +448,7 @@ body:has(.practice-quick button:is(:hover,:focus-visible)) .switch-cap{transform
 @keyframes trace-forward{to{translate:12% 0}}
 @keyframes trace-backward{to{translate:-12% 0}}
 @media(max-width:760px){
-  .chapter-layout{min-height:250px;grid-template-columns:1.12fr 1fr;gap:0;padding-block:22px}
+  .chapter-layout{min-height:250px;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:0;padding-block:22px}
   .chapter h1{font-size:clamp(2.45rem,7.6vw,3.8rem)}
   .chapter-copy p{font-size:.95rem}
 }
@@ -453,4 +465,13 @@ body:has(.practice-quick button:is(:hover,:focus-visible)) .switch-cap{transform
   .chapter+.content-section{padding-top:20px}
 }
 @media(prefers-reduced-motion:reduce){.switch-cap{transform:none!important}}
+@media(max-width:420px){
+  .chapter-layout{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label instrument" "title title" "intro intro";row-gap:8px}
+  .chapter-label{grid-area:label;width:auto}
+  .chapter h1{grid-area:title;width:auto;margin:0 0 3px}
+  .chapter-copy p{grid-area:intro}
+  .chapter-instrument{grid-area:instrument;position:relative;inset:auto;width:96px;height:60px}
+  .instrument-image{inset:-3px 0 10px}
+  .instrument-count{bottom:0}
+}
 

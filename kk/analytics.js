@@ -28,6 +28,8 @@
     const supplement=c.supplement;
     const values=years.map(y=>c.years[y][key]),max=Math.max(1,...values.filter(v=>v!=null));
     $('#compare-heading').textContent=c.label;
+    const selectionLabel=category.parentElement.querySelector('.selection-label');
+    if(selectionLabel)selectionLabel.textContent=c.label;
     const bars=$('#compare-bars');bars.replaceChildren();
     for(const [i,y] of years.entries()){
       const v=values[i],row=el('div',null,'compare-row');
