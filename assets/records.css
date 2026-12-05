@@ -1,0 +1,95 @@
+.record-sort-title,
+.record-label {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .data-records .table-wrap {
+    overflow: visible;
+  }
+  .data-records table {
+    display: block;
+    min-width: 0;
+  }
+  .record-sort-title {
+    display: block;
+    margin: 12px 18px 4px;
+    font-size: .88rem;
+    font-weight: 700;
+  }
+  .data-records thead {
+    display: block;
+    padding: 0 14px 12px;
+  }
+  .data-records thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .data-records thead th {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .data-records thead button {
+    min-height: 42px;
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    font-size: .88rem;
+  }
+  .data-records th[aria-sort] button {
+    background: #292442;
+    border-color: #998bc9;
+  }
+  .data-records tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 0 10px 10px;
+  }
+  .data-records tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+    padding: 14px;
+    background: #151f36;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .data-records tbody th,
+  .data-records tbody td {
+    padding: 0;
+    border: 0;
+    text-align: start;
+  }
+  .data-records tbody th {
+    display: block;
+    overflow-wrap: anywhere;
+    padding-bottom: 9px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+    font-size: 1.04rem;
+    line-height: 1.35;
+  }
+  .data-records tbody th span {
+    margin-top: 3px;
+  }
+  .data-records tbody td {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2px 10px;
+  }
+  .record-label {
+    display: inline;
+    font-size: .9rem;
+    color: var(--muted);
+  }
+  .record-value {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+}

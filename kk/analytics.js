@@ -94,20 +94,29 @@
     }
     $$('[data-rank]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rank===rank)));
   }
+  function recordCell(title,value){
+    const cell=el('td'),caption=el('span',title,'record-label');
+    cell.setAttribute('role','cell');
+    caption.setAttribute('aria-hidden','true');
+    cell.append(caption,el('span',value==null?'—':exact.format(value),'record-value'));
+    return cell;
+  }
   function table(){
     const groupLabel=group.parentElement.querySelector('.selection-label');
     if(groupLabel)groupLabel.textContent=group.selectedOptions[0].textContent;
     const y=year.value,rows=filtered(),body=$('#data-rows');body.replaceChildren();
     for(const c of rows){
       const v=c.years[y],row=el('tr'),label=el('th',c.label);label.scope='row';
+      row.setAttribute('role','row');label.setAttribute('role','rowheader');
       label.append(el('span',v.english||unavailable));
       if(c.supplement?.notice.year===Number(y)){
         const chart=link(t('Данные из уведомления IC3','IC3 хабарламасындағы деректер'),'data.html?year='+y+'&category='+c.id+'#category-compare');
         const note=el('span');note.append(chart);label.append(note);
       }
-      row.append(label,el('td',v.complaints==null?'—':exact.format(v.complaints)),el('td',v.loss==null?'—':exact.format(v.loss)));body.append(row);
+      row.append(label,recordCell(countLabel(y),v.complaints),recordCell(t('Потери, $','Шығын, $'),v.loss));
+      body.append(row);
     }
-    if(!rows.length){const row=el('tr'),td=el('td',t('Совпадений нет. Измените запрос или группу.','Ештеңе табылмады. Сұрауды немесе топты өзгертіңіз.'));td.colSpan=3;row.append(td);body.append(row);}
+    if(!rows.length){const row=el('tr'),td=el('td',t('Совпадений нет. Измените запрос или группу.','Ештеңе табылмады. Сұрауды немесе топты өзгертіңіз.'));td.colSpan=3;td.setAttribute('role','cell');row.setAttribute('role','row');row.append(td);body.append(row);}
     $('#table-status').textContent=y+' · '+t('Показано тем: ','Көрсетілген тақырыптар: ')+rows.length+' / '+categories.length;
     $('#export').disabled=!rows.length;
     for(const th of $$('[data-head]')){
