@@ -153,3 +153,11 @@
 @media(min-width:761px) and (prefers-reduced-motion:no-preference) {
   .home-sequence.is-driven .home-opening:has(:focus-visible) {position:relative;top:auto;}
 }
+@media(max-width:319px) {
+  .readout-numbers {grid-template-columns:minmax(0,1fr);}
+  .readout-numbers>div:last-child {flex-direction:column;align-items:start;gap:0;}
+  .home-sections .section-title {flex-direction:column;align-items:start;gap:8px;}
+  .feature {grid-template-columns:minmax(0,1fr);}
+  .feature-visual {height:105px;}
+  .feature .feature-visual img {width:auto;height:100%;min-height:0;}
+}

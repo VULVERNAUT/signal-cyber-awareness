@@ -95,6 +95,8 @@
     $$('[data-rank]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rank===rank)));
   }
   function table(){
+    const groupLabel=group.parentElement.querySelector('.selection-label');
+    if(groupLabel)groupLabel.textContent=group.selectedOptions[0].textContent;
     const y=year.value,rows=filtered(),body=$('#data-rows');body.replaceChildren();
     for(const c of rows){
       const v=c.years[y],row=el('tr'),label=el('th',c.label);label.scope='row';
