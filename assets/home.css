@@ -124,7 +124,13 @@
   .opening-copy h1 {font-size:clamp(2.7rem,8.5vw,4.6rem);margin:10px 0 13px;line-height:1.035;}
   .opening-copy p {font-size:1rem;max-width:40rem;}
   .opening-copy .actions {margin-top:16px;}
-  .receiver {width:min(100%,550px);height:clamp(230px,51vw,340px);justify-self:center;}
+  .receiver {
+    width:min(100%,550px);
+    min-height:clamp(230px,51vw,340px);
+    grid-template-columns:minmax(0,1fr);
+    padding-block:0 12px;
+    justify-self:center;
+  }
   .receiver-stack {width:min(91%,410px);}
   .readout-wire {height:37px;width:54px;}
   .readout-numbers {gap:15px;}
