@@ -137,18 +137,3 @@ if(guideQuery) {
   openGuideAnchor();
   addEventListener('hashchange',openGuideAnchor);
 }
-const planCards=$$('[data-plan]');
-if(planCards.length) {
-  function selectPlan() {
-    const requested=planCards.find(card=>location.hash==='#'+card.id);
-    const active=requested||(location.hash&&planCards.find(card=>!card.hidden))||planCards[0];
-    planCards.forEach(card=>{card.hidden=card!==active;});
-    $$('[data-plan-link]').forEach(item=>{
-      if(item.hash==='#'+active.id) item.setAttribute('aria-current','location');
-      else item.removeAttribute('aria-current');
-    });
-    if(requested) requested.scrollIntoView({block:'start'});
-  }
-  selectPlan();
-  addEventListener('hashchange',selectPlan);
-}
