@@ -2,6 +2,7 @@
   const {years,reports,categories}=window.signalResearch;
   const kk=document.documentElement.lang==='kk';
   const t=(ru,kz)=>kk?kz:ru;
+  const normalize=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase().trim();
   const year=$('#data-year'),metric=$('#compare-metric'),category=$('#compare-type'),query=$('#query'),group=$('#data-group');
   const numberFormat=options=>kk?kazakhNumbers(options):new Intl.NumberFormat('ru-RU',options);
   const exact=numberFormat({maximumFractionDigits:3}),short=numberFormat({maximumFractionDigits:2});
