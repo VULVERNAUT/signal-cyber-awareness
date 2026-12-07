@@ -104,6 +104,9 @@ svg{width:22px;height:22px;flex:none}
 .guide-item>details{grid-area:2/1/3/-1;min-width:0;padding:0 18px var(--guide-bottom)}
 .guide-item summary{margin-inline-start:var(--guide-rail);min-block-size:var(--guide-toggle)}
 .guide-item details[open]>ol{border-block-start:1px solid var(--line);margin-block-start:var(--guide-bottom);padding-block-start:14px}
+@media (max-width:760px){
+  .guide-copy{min-block-size:0}
+}
 @container threat (max-width:490px){
   .guide-art{grid-area:1/1/2/-1;inset:15px auto auto 15px;width:64px;height:78px;border-radius:8px}
   .guide-copy{grid-column:1/-1}

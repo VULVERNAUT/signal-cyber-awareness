@@ -93,3 +93,20 @@
     white-space: nowrap;
   }
 }
+.compare-total {
+  margin: 14px 0 0;
+  padding: 12px 0 0;
+  border-block-start: 1px solid var(--line);
+  list-style: none;
+  font-weight: 720;
+}
+.period-note {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+.record-victims {
+  flex-basis: 100%;
+  display: block;
+  color: var(--muted);
+  font-size: .82rem;
+}
