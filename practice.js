@@ -58,6 +58,16 @@
       }else{
         panel.append(el('p','Вы выбрали безопасное действие в каждой ситуации.'),button('Выбрать другую тему','button primary',exit));
       }
+      const topic = topics.find(item => 'topic-' + item.id === route);
+      if (topic) {
+        const remaining = buckets[topic.group].filter(item => item[5] !== topic.id);
+        if (remaining.length) panel.append(button('Продолжить: «'+names[topic.group]+'»', 'button secondary', () => {
+          const url = new URL(location.href);
+          url.hash = 'practice-' + topic.group;
+          history.replaceState(null, '', url.href);
+          start(topic.group, shuffled(remaining));
+        }));
+      }
       h.focus();return;
     }
     const item=run[position];
