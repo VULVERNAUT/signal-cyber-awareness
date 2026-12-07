@@ -15,7 +15,7 @@
     function alignDescriptions() {
       for(const [,copy] of cards)copy.style.removeProperty('--guide-copy-height');
       if(!columns.matches)return;
-      const visible=cards.filter(([card])=>!card.hidden).map(([,copy])=>copy);
+      const visible=[...grid.querySelectorAll('.guide-item:not([hidden]) .guide-copy')];
       const heights=visible.map(copy=>copy.getBoundingClientRect().height);
       visible.forEach((copy,index)=>{
         const partner=index%2===0?index+1:index-1;
