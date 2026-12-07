@@ -618,7 +618,7 @@
     "Android · Поиск и блокировка потерянного устройства",
     "https://support.google.com/android/answer/6160491?hl=ru"
   ],
-  "routerFtc": ["ASUS · Защита домашней сети и роутера", "https://www.asus.com/au/support/faq/1039292/"],
+  "routerFtc": ["FBI IC3 · Как защитить домашний роутер", "https://www.ic3.gov/PSA/2026/PSA260407"],
   "refundFtc": ["Scamwatch · Обещания вернуть украденные деньги", "https://www.scamwatch.gov.au/types-of-scams/money-recovery-scams"],
   "sellingFtc": ["Scamwatch · Мошенничество при покупке и продаже", "https://www.scamwatch.gov.au/types-of-scams/buying-and-selling-scams"],
   "backupAcsc": [
