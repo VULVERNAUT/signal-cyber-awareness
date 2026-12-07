@@ -1,6 +1,6 @@
 (() => {
   const sources = {
-    wiperMs: ["Microsoft · Пример программы, стирающей данные", "https://www.microsoft.com/en-us/wdsi/threats/malware-encyclopedia-description?Name=Trojan%3AWin32%2FWipMBR.B"],
+    wiperMs: ["ESET · Что такое вайпер", "https://help.eset.com/glossary/en-US/wiper.html"],
     ransomMs: ["Microsoft · Защита и восстановление после вымогателя", "https://support.microsoft.com/en-us/windows/security/protect-your-pc-from-ransomware"],
     backupDevice: ["Microsoft · Создание и восстановление резервных копий", "https://support.microsoft.com/en-us/windows/experience/backup-recovery/backup-restore-and-recovery-in-windows"],
     deviceAcsc: ["Microsoft · Как обновлять и защищать компьютер", "https://support.microsoft.com/en-gb/defender/keep-your-computer-secure-at-home"],
@@ -610,10 +610,7 @@
     "Android · Разрешения приложений на телефоне",
     "https://support.google.com/android/answer/9431959?hl=ru"
   ],
-  "ransomAcsc": [
-    "Австралийский центр кибербезопасности · Действия при заражении вымогателем",
-    "https://www.cyber.gov.au/guidance/steps-to-take-following-a-ransomware-attack"
-  ],
+  "ransomAcsc": ["FBI IC3 · Как действовать при заражении вымогателем", "https://www.ic3.gov/CrimeInfo/Ransomware"],
   "lostAndroid": [
     "Android · Поиск и блокировка потерянного устройства",
     "https://support.google.com/android/answer/6160491?hl=ru"
@@ -1333,10 +1330,7 @@
       "Правительство Гонконга · Случай поддельной видеоконференции",
       "https://www.info.gov.hk/gia/general/202406/26/P2024062600192.htm"
     ],
-    "gameAcsc": [
-      "Австралийский центр кибербезопасности · Безопасные игры и моды (PDF, с. 6)",
-      "https://www.cyber.gov.au/sites/default/files/2024-03/Security-tips-for-online-gaming.pdf"
-    ],
+    "gameAcsc": ["ESET · Чем опасны поддельные моды для игр", "https://www.eset.com/blog/en/home-topics/family-safety-online/minecraft-mods-minefield-risks/"],
     "unwantedMs": [
       "Microsoft · Как избежать нежелательных программ",
       "https://support.microsoft.com/en-us/windows/security/threat-malware-protection/protect-your-pc-from-unwanted-software"
@@ -1355,10 +1349,7 @@
       "Министерство юстиции США · Какие данные похищают стилеры",
       "https://www.justice.gov/usao-wdtx/pr/us-joins-international-action-against-redline-and-meta-infostealers"
     ],
-    "rootNist": [
-      "NIST · Учётная запись root",
-      "https://csrc.nist.gov/glossary/term/root_user"
-    ],
+    "rootNist": ["Ubuntu · Учётная запись root и права администратора", "https://ubuntu.com/server/docs/how-to/security/user-management/"],
     "rootkitMs": [
       "Microsoft Learn · Что такое руткиты и как реагировать",
       "https://learn.microsoft.com/ru-ru/defender-endpoint/malware/rootkits-malware"
