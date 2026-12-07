@@ -9,36 +9,29 @@
   const grid = document.querySelector('.guide-grid');
   if (grid) {
     const filters=document.querySelector('.filters');
-    const columns=window.matchMedia('(width > 760px)');
-    const cards=Array.from(grid.querySelectorAll('.guide-item'),card=>[card,card.querySelector('.guide-copy')]);
-    // Equalise each pair's description area. The native details below it can grow independently.
-    function alignDescriptions() {
-      for(const [,copy] of cards)copy.style.removeProperty('--guide-copy-height');
-      if(!columns.matches)return;
-      const visible=[...grid.querySelectorAll('.guide-item:not([hidden]) .guide-copy')];
-      const heights=visible.map(copy=>copy.getBoundingClientRect().height);
-      visible.forEach((copy,index)=>{
-        const partner=index%2===0?index+1:index-1;
-        copy.style.setProperty('--guide-copy-height',Math.max(heights[index],heights[partner]||0)+'px');
-      });
-    }
-    let width=grid.clientWidth;
-    new ResizeObserver(()=>{
-      if(grid.clientWidth===width)return;
-      width=grid.clientWidth;
-      alignDescriptions();
-    }).observe(grid);
-    columns.addEventListener('change',alignDescriptions);
-    document.fonts.ready.then(alignDescriptions);
-    document.querySelector('#guide-query').addEventListener('input',alignDescriptions);
-    window.addEventListener('hashchange',alignDescriptions);
+    const intros = [...grid.querySelectorAll('.guide-intro')];
+    // Measure the natural text blocks, independently of the disclosure and shared minimum.
+    // A filtered list keeps its dimensions while the column width stays the same.
+    const heights = new Map();
+    let gridWidth = 0;
+    const dimensions = new ResizeObserver(entries => {
+      const visible = entries.filter(entry => entry.target.offsetWidth > 0);
+      if (!visible.length) return;
+      const width = grid.clientWidth;
+      if (width !== gridWidth) {
+        heights.clear();
+        gridWidth = width;
+      }
+      for (const {target} of visible) heights.set(target, Math.ceil(target.getBoundingClientRect().height));
+      grid.style.setProperty('--guide-copy-height', Math.max(...heights.values()) + 'px');
+    });
+    for (const intro of intros) dimensions.observe(intro, {box:'border-box'});
     let previous = filters.querySelector('[aria-pressed="true"]')?.dataset.filter;
     filters.addEventListener('click', () => {
       const active=filters.querySelector('[aria-pressed="true"]')?.dataset.filter;
-      if(active!==previous){alignDescriptions();reveal(grid);}
+      if(active!==previous)reveal(grid);
       previous=active;
     });
-    alignDescriptions();
   }
   const exercise = document.getElementById('exercise');
   if(exercise) {
