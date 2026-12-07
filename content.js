@@ -1,6 +1,6 @@
 (() => {
   const sources = {
-    ftc: ['FTC · Как распознать фишинг', 'https://consumer.ftc.gov/articles/how-recognize-avoid-phishing-scams'],
+    ftc: ['Агентство РК по регулированию и развитию финансового рынка · О фишинговых сайтах', 'https://www.gov.kz/org/ardfm/press/news/details/1332526?lang=ru'],
     account: ['FTC · Как защитить личные данные', 'https://consumer.ftc.gov/articles/protect-your-personal-information-hackers-and-scammers'],
     nist: ['NIST SP 800-63B-4 · Цифровая аутентификация', 'https://doi.org/10.6028/NIST.SP.800-63b-4'],
     cert: ['ДП Мангистауской области · Мошенничество с QR-кодами', 'https://www.gov.kz/org/mvd-mangystau/press/news/details/1166560?lang=ru'],
