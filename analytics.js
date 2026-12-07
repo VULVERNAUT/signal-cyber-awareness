@@ -86,7 +86,7 @@
     const y=year.value,ranking=$('#rank-list');
     const rows=categories.map(c=>({category:c,value:valueFor(c,y,rank)})).filter(item=>item.value!=null).sort((a,b)=>b.value-a.value).slice(0,5);
     const maximum=rows[0]?.value||1;ranking.replaceChildren();
-    $('#rank-unit').textContent+(y===allYears?periodLabel:y)+' · '+(rank==='loss'?t('потери, долл. США','шығын, АҚШ доллары'):countLabel(y))+' · '+t('среди выбранных тем','таңдалған тақырыптар арасында');
+    $('#rank-unit').textContent=(y===allYears?periodLabel:y)+' · '+(rank==='loss'?t('потери, долл. США','шығын, АҚШ доллары'):countLabel(y))+' · '+t('среди выбранных тем','таңдалған тақырыптар арасында');
     for(const {category:c,value} of rows){
       const a=link('', '#category-compare','rank-item');
       const header=el('span',null,'rank-caption');
