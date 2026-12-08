@@ -32,6 +32,16 @@
     if(y!==allYears)return c.years[y].english;
     return [...new Set(years.map(year=>c.years[year].english).filter(Boolean))].join(' / ');
   }
+  const heatStops=['low','mild','mid','high','max'];
+  function shade(element,value,maximum){
+    if(value==null)return;
+    const ratio=Math.sqrt(value/Math.max(1,maximum));
+    const position=ratio*(heatStops.length-1);
+    const lower=Math.min(Math.floor(position),heatStops.length-2);
+    const blend=((position-lower)*100).toFixed(1)+'%';
+    element.dataset.heat=Math.max(1,Math.ceil(ratio*heatStops.length));
+    element.style.setProperty('--heat','color-mix(in srgb, var(--heat-'+heatStops[lower]+'), var(--heat-'+heatStops[lower+1]+') '+blend+')');
+  }
   const unavailable=t('Нет отдельной строки в годовом отчёте','Жылдық есепте жеке жол жоқ');
   const noticeLabel=t('Отдельное уведомление IC3','IC3-тің бөлек хабарламасы');
   let sort='complaints',direction=-1,rank='loss';
@@ -68,6 +78,7 @@
       const line=el('div');line.append(el('span',String(y)),el('strong',value));row.append(line);
       if(v!=null){
         const meter=document.createElement('meter');meter.min=0;meter.max=max;meter.value=v;
+        shade(row,v,max);
         meter.setAttribute('aria-label',y+' · '+(isMoney?t('Потери','Шығын'):c?countLabel(y):t('Обращения','Өтініштер')));
         meter.setAttribute('aria-valuetext',formatValue(v));row.append(meter);
       }else if(notice){
@@ -122,6 +133,7 @@
     $('#rank-unit').textContent=description+' · '+t('среди выбранных тем','таңдалған тақырыптар арасында');
     for(const {category:c,value} of rows){
       const a=link('', '#category-compare','rank-item');
+      shade(a,value,maximum);
       const header=el('span',null,'rank-caption');
       const suffix=rank==='loss'&&value>=1e9?t(' млрд $',' млрд $'):rank==='loss'&&value>=1e6?t(' млн $',' млн $'):'';
       const formatted=suffix?short.format(value/(value>=1e9?1e9:1e6))+suffix:shown(value,rank);
@@ -134,17 +146,22 @@
     }
     $$('[data-rank]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rank===rank)));
   }
-  function recordCell(title,value){
+  function recordCell(title,value,maximum){
     const cell=el('td'),caption=el('span',title,'record-label');
     cell.setAttribute('role','cell');
     caption.setAttribute('aria-hidden','true');
-    cell.append(caption,el('span',value==null?'—':exact.format(value),'record-value'));
+    const figure=el('span',value==null?'—':exact.format(value),'record-value');
+    shade(figure,value,maximum);
+    cell.append(caption,figure);
     return cell;
   }
   function table(){
     const groupLabel=group.parentElement.querySelector('.selection-label');
     if(groupLabel)groupLabel.textContent=group.selectedOptions[0].textContent;
     const y=year.value,isAll=y===allYears,rows=filtered(),body=$('#data-rows');
+    const countMax=Math.max(1,...categories.map(c=>valueFor(c,y,'complaints')??0));
+    const lossMax=Math.max(1,...categories.map(c=>valueFor(c,y,'loss')??0));
+    const victimMax=isAll?Math.max(1,...categories.map(c=>sumCategory(c,victimYears,'complaints')??0)):0;
     body.replaceChildren();
     for(const c of rows){
       const row=el('tr'),label=el('th',c.label);label.scope='row';
@@ -159,12 +176,16 @@
         const chart=link(t('Данные из уведомления IC3','IC3 хабарламасындағы деректер'),'data.html?year='+y+'&category='+c.id+'#category-compare');
         const note=el('span');note.append(chart);label.append(note);
       }
-      const count=recordCell(isAll?recentCountLabel:countLabel(y),valueFor(c,y,'complaints'));
+      const count=recordCell(isAll?recentCountLabel:countLabel(y),valueFor(c,y,'complaints'),countMax);
       if(isAll){
         const victims=sumCategory(c,victimYears,'complaints');
-        count.append(el('small',victimCountLabel+' · '+(victims==null?'—':exact.format(victims)),'record-victims'));
+        const earlier=el('small',victimCountLabel+' · ','record-victims');
+        const figure=el('span',victims==null?'—':exact.format(victims));
+        shade(figure,victims,victimMax);
+        earlier.append(figure);
+        count.append(earlier);
       }
-      row.append(label,count,recordCell(t('Потери, $','Шығын, $'),valueFor(c,y,'loss')));
+      row.append(label,count,recordCell(t('Потери, $','Шығын, $'),valueFor(c,y,'loss'),lossMax));
       body.append(row);
     }
     if(!rows.length){const row=el('tr'),td=el('td',t('Совпадений нет. Измените запрос или группу.','Ештеңе табылмады. Сұрауды немесе топты өзгертіңіз.'));td.colSpan=3;td.setAttribute('role','cell');row.setAttribute('role','row');row.append(td);body.append(row);}
@@ -187,7 +208,12 @@
     $('#year-insight').textContent=isAll?t('Итоги за '+periodLabel+' получены сложением годовых сводок IC3. Сумма потерь приблизительна из-за округления в отчётах.','IC3-тің '+periodLabel+' жылдардағы есептері қосылды. Есептердегі дөңгелектеуге байланысты шығын сомасы шамамен берілген.'):reports[y].insight;
     $('#table-year').textContent=period(y);$$('[data-chart-year]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.chartYear===y)));ranking();table();
   }
-  $$('[data-chart-year]').forEach(b=>b.addEventListener('click',()=>{year.value=b.dataset.chartYear;selectYear();}));
+  const annualLossMax=Math.max(...years.map(y=>reports[y].lossBillions));
+  for(const bar of $$('[data-chart-year]')){
+    const chartYear=bar.dataset.chartYear;
+    shade(bar,reports[chartYear].lossBillions,annualLossMax);
+    bar.addEventListener('click',()=>{year.value=chartYear;selectYear();});
+  }
   $$('[data-rank]').forEach(b=>b.addEventListener('click',()=>{rank=b.dataset.rank;ranking();}));
   $$('[data-sort]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.sort;direction=k===sort?-direction:k==='label'?1:-1;sort=k;table();}));
   $('#export').addEventListener('click',()=>{
