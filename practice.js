@@ -45,7 +45,11 @@
   function exit(){
     panel.hidden=true;picker.hidden=false;
     transfer?.clear();
-    if(route.startsWith('topic-'))topicSelect.focus();
+    if(route.startsWith('topic-')){
+      const result=picker.querySelector('[data-topic-result="'+route.slice(6)+'"]');
+      const control=topicPicker.hidden ? result??document.getElementById('practice-topic-query') : topicSelect;
+      control.focus();
+    }
     else picker.querySelector('[data-route="'+route+'"]')?.focus();
     if(location.hash.startsWith('#practice-')) history.replaceState(null,'',location.href.split('#')[0]);
   }

@@ -214,15 +214,39 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.practice-topic-tools { margin-top: 17px; }
 .practice-topic-picker {
   display: grid;
   grid-template-columns: minmax(0,1fr) auto;
   align-items: end;
   gap: 8px;
-  margin-top: 17px;
+  margin-top: 10px;
 }
 .practice-topic-picker .select-label { min-width: 0; font-weight: 700; }
 .practice-topic-picker button { min-width: 0; }
+.practice-topic-status { margin: 8px 0 5px; font-size: .86rem; }
+.practice-topic-results {
+  display: grid;
+  gap: 6px;
+  max-block-size: 19rem;
+  overflow: auto;
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+}
+.practice-topic-results li { margin: 0; }
+.practice-topic-results a {
+  display: block;
+  min-block-size: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--control-bg);
+  color: var(--text);
+  font-weight: 690;
+  text-decoration: none;
+}
+.practice-topic-results a:hover { border-color: var(--accent); background: var(--selected-bg); }
 @media (max-width:480px) {
   .practice-topic-picker { grid-template-columns: minmax(0,1fr); }
   .practice-topic-picker button { justify-self: start; }
