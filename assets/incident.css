@@ -214,3 +214,16 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.practice-topic-picker {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: end;
+  gap: 8px;
+  margin-top: 17px;
+}
+.practice-topic-picker .select-label { min-width: 0; font-weight: 700; }
+.practice-topic-picker button { min-width: 0; }
+@media (max-width:480px) {
+  .practice-topic-picker { grid-template-columns: minmax(0,1fr); }
+  .practice-topic-picker button { justify-self: start; }
+}

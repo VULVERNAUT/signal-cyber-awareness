@@ -3,6 +3,14 @@
   if(!picker) return;
   const {scenarios,scenarioMeta,topics,sources}=window.signal;
   const panel=document.getElementById('exercise');
+  const topicPicker=document.getElementById('practice-topic-picker');
+  const topicSelect=document.getElementById('practice-topic');
+  const topicSubmit=topicPicker.querySelector('button[type="submit"]');
+  const topicLabel=topicPicker.querySelector('.selection-label');
+  function syncTopicPicker(){
+    topicLabel.textContent=topicSelect.selectedOptions[0]?.textContent??'';
+    topicSubmit.disabled=!topicSelect.value;
+  }
   const names = { quick: 'Жылдам раунд', messages: 'Хабарламалар мен қоңыраулар', accounts: 'Аккаунттар', devices: 'Құрылғылар', money: 'Ақша және сауда' };
   names.quick = picker.querySelector('.practice-quick h2')?.textContent.trim() || names.quick;
   for (const button of picker.querySelectorAll('.practice-route[data-route]')) {
@@ -34,13 +42,17 @@
     for(let i=0;i<position;i++){
       if(picks[i]===run[i][3]) score++; else misses.push(run[i]);
     }
+    if(id.startsWith('topic-')){
+      topicSelect.value=id.slice(6);
+      syncTopicPicker();
+    }
     picker.hidden=true;panel.hidden=false;render();
   }
   function exit(){
     panel.hidden=true;picker.hidden=false;
     transfer?.clear();
-    const group=topics.find(topic=>'topic-'+topic.id===route)?.group||route;
-    picker.querySelector('[data-route="'+group+'"]')?.focus();
+    if(route.startsWith('topic-'))topicSelect.focus();
+    else picker.querySelector('[data-route="'+route+'"]')?.focus();
     if(location.hash.startsWith('#practice-')) history.replaceState(null,'',location.href.split('#')[0]);
   }
   function render(){
@@ -114,6 +126,17 @@
     start(id,id==='quick'?quickRound():shuffled(buckets[id]));
   }
   for(const b of picker.querySelectorAll('[data-route]'))b.addEventListener('click',()=>openRoute(b.dataset.route));
+  topicSelect.addEventListener('change',syncTopicPicker);
+  topicPicker.addEventListener('submit',event=>{
+    event.preventDefault();
+    if(!topicSelect.value)return;
+    const route='topic-'+topicSelect.value;
+    const url=new URL(location.href);
+    url.hash='practice-'+route;
+    history.replaceState(history.state,'',url);
+    openRoute(route);
+  });
+  syncTopicPicker();
   const restored=transfer?.read();
   if(restored) start(restored.route,restored.run,restored);
   else if(location.hash.startsWith('#practice-')) openRoute(location.hash.slice(10));
@@ -122,4 +145,3 @@
     else if(!location.hash){panel.hidden=true;picker.hidden=false;transfer?.clear();}
   });
 })();
-
