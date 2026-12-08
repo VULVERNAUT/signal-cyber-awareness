@@ -33,9 +33,11 @@
     return [...new Set(years.map(year=>c.years[year].english).filter(Boolean))].join(' / ');
   }
   const heatStops=['low','mild','mid','high','max'];
-  function shade(element,value,maximum){
+  function shade(element,value,maximum,minimum){
     if(value==null)return;
-    const ratio=Math.sqrt(value/Math.max(1,maximum));
+    const ratio=minimum===undefined
+      ? Math.sqrt(value/Math.max(1,maximum))
+      : maximum>minimum?(value-minimum)/(maximum-minimum):.5;
     const position=ratio*(heatStops.length-1);
     const lower=Math.min(Math.floor(position),heatStops.length-2);
     const blend=((position-lower)*100).toFixed(1)+'%';
@@ -64,7 +66,8 @@
     const isMoney=key==='loss';
     const supplement=c?.supplement;
     const values=years.map(y=>c?c.years[y][key]:isMoney?reports[y].lossBillions:reports[y].totalComplaints);
-    const max=Math.max(1,...values.filter(v=>v!=null));
+    const published=values.filter(v=>v!=null);
+    const min=Math.min(...published),max=Math.max(...published);
     const formatValue=value=>!c&&isMoney?exact.format(value)+' млрд $':shown(value,key);
     const heading=c?.label??allCategoriesLabel;
     $('#compare-heading').textContent=heading;
@@ -77,8 +80,8 @@
       const value=notice?comparisonValue(v,key,notice):formatValue(v);
       const line=el('div');line.append(el('span',String(y)),el('strong',value));row.append(line);
       if(v!=null){
-        const meter=document.createElement('meter');meter.min=0;meter.max=max;meter.value=v;
-        shade(row,v,max);
+        const meter=document.createElement('meter');meter.min=0;meter.max=Math.max(1,max);meter.value=v;
+        shade(row,v,max,min);
         meter.setAttribute('aria-label',y+' · '+(isMoney?t('Потери','Шығын'):c?countLabel(y):t('Обращения','Өтініштер')));
         meter.setAttribute('aria-valuetext',formatValue(v));row.append(meter);
       }else if(notice){
@@ -118,6 +121,7 @@
       other.append(link(t('Документ FCC, прим. 13','FCC құжаты, 13-ескертпе'),fcc.url));
       refs.append(total,other);
     }
+    document.dispatchEvent(new Event('signal:data-view-change'));
   }
   function comparisonValue(annual,key,notice){
     if(!notice)return shown(annual,key);
@@ -128,18 +132,19 @@
   function ranking(){
     const y=year.value,ranking=$('#rank-list');
     const rows=categories.map(c=>({category:c,value:valueFor(c,y,rank)})).filter(item=>item.value!=null).sort((a,b)=>b.value-a.value).slice(0,5);
-    const maximum=rows[0]?.value||1;ranking.replaceChildren();
+    const maximum=rows[0]?.value??0,minimum=rows.at(-1)?.value??0;
+    ranking.replaceChildren();
     const description=rank==='loss'?period(y)+' · '+lossLabel:y===allYears?recentCountLabel:y+' · '+countLabel(y);
     $('#rank-unit').textContent=description+' · '+t('среди выбранных тем','таңдалған тақырыптар арасында');
     for(const {category:c,value} of rows){
       const a=link('', '#category-compare','rank-item');
-      shade(a,value,maximum);
+      shade(a,value,maximum,minimum);
       const header=el('span',null,'rank-caption');
       const suffix=rank==='loss'&&value>=1e9?t(' млрд $',' млрд $'):rank==='loss'&&value>=1e6?t(' млн $',' млн $'):'';
       const formatted=suffix?short.format(value/(value>=1e9?1e9:1e6))+suffix:shown(value,rank);
       header.append(el('span',c.label),el('strong',formatted));
       a.setAttribute('aria-label',c.label+' · '+shown(value,rank)+' · '+t('Сравнить по годам','Жылдар бойынша салыстыру'));
-      const bar=document.createElement('progress');bar.max=maximum;bar.value=value;bar.setAttribute('aria-hidden','true');
+      const bar=document.createElement('progress');bar.max=Math.max(1,maximum);bar.value=value;bar.setAttribute('aria-hidden','true');
       a.append(header,bar);a.addEventListener('click',()=>{
         category.value=c.id;metric.value=rank;compare();$('#category-title').focus({preventScroll:true});
       });ranking.append(a);
@@ -207,11 +212,13 @@
     $('#period-note').textContent=coverageNote;
     $('#year-insight').textContent=isAll?t('Итоги за '+periodLabel+' получены сложением годовых сводок IC3. Сумма потерь приблизительна из-за округления в отчётах.','IC3-тің '+periodLabel+' жылдардағы есептері қосылды. Есептердегі дөңгелектеуге байланысты шығын сомасы шамамен берілген.'):reports[y].insight;
     $('#table-year').textContent=period(y);$$('[data-chart-year]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.chartYear===y)));ranking();table();
+    document.dispatchEvent(new Event('signal:data-view-change'));
   }
-  const annualLossMax=Math.max(...years.map(y=>reports[y].lossBillions));
+  const annualLosses=years.map(y=>reports[y].lossBillions);
+  const annualLossMin=Math.min(...annualLosses),annualLossMax=Math.max(...annualLosses);
   for(const bar of $$('[data-chart-year]')){
     const chartYear=bar.dataset.chartYear;
-    shade(bar,reports[chartYear].lossBillions,annualLossMax);
+    shade(bar,reports[chartYear].lossBillions,annualLossMax,annualLossMin);
     bar.addEventListener('click',()=>{year.value=chartYear;selectYear();});
   }
   $$('[data-rank]').forEach(b=>b.addEventListener('click',()=>{rank=b.dataset.rank;ranking();}));

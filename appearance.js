@@ -13,7 +13,7 @@
   let toggle;
 
   function apply(theme) {
-    root.dataset.theme = theme === 'light' ? 'light' : 'dark';
+    root.dataset.theme = theme === 'dark' ? 'dark' : 'light';
     const light = root.dataset.theme === 'light';
     themeColor.content = light ? '#f3f5fb' : '#0a1020';
     if (toggle) {
@@ -22,7 +22,7 @@
       toggle.title = label;
     }
   }
-  try { apply(localStorage.getItem(key)); } catch { apply('dark'); }
+  try { apply(localStorage.getItem(key)); } catch { apply('light'); }
 
   document.addEventListener('DOMContentLoaded', () => {
     toggle = document.querySelector('.theme-toggle');

@@ -10,17 +10,24 @@
     }catch{}
   }
   const options=Array.from(document.querySelectorAll('.locale-option'));
+  const dataOptions={
+    year:document.getElementById('data-year'),
+    category:document.getElementById('compare-type'),
+    metric:document.getElementById('compare-metric')
+  };
   function sync(){
     for(const option of options){
       const url=new URL(option.href,location.href);
-      const year=document.querySelector('#data-year');
-      if(year&&year.value)url.searchParams.set('year',year.value);
+      for(const [key,select] of Object.entries(dataOptions)){
+        if(select?.value)url.searchParams.set(key,select.value);
+      }
       url.hash=location.hash;
       option.href=url.href;
     }
   }
   sync();
   window.addEventListener('hashchange',sync);
+  document.addEventListener('signal:data-view-change',sync);
   for(const option of options){
     option.addEventListener('click',event=>{
       sync();
