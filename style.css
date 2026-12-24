@@ -89,7 +89,13 @@ svg{width:22px;height:22px;flex:none}
   background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
   overflow:hidden;overflow-wrap:anywhere;scroll-margin-top:20px
 }
-.guide-item:target{border-color:var(--accent)}
+@media (prefers-reduced-motion: no-preference) {
+  .guide-item:target { animation: guide-arrival 1.4s ease-out; }
+  @keyframes guide-arrival {
+    0%, 55% { border-color: var(--accent); }
+    100% { border-color: var(--line); }
+  }
+}
 .guide-art{
   position:absolute;grid-area:1/1/2/2;inset:0;
   height:calc(100% + var(--guide-toggle) + var(--guide-bottom));
