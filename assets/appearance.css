@@ -126,3 +126,39 @@
 [data-theme="light"] .bank-screen[data-bank-tone="risk"] { --screen-accent: #a22e47; }
 [data-theme="light"] .readout-head .button { background: transparent; }
 [data-theme="light"] .readout-head .button:is(:hover,:focus-visible) { background: #332b49; color: #fff; }
+
+.local-advice {margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.local-advice>strong:first-child{display:block;color:var(--accent);margin-bottom:8px}
+/* Keep the data link outside the fixed chat launcher's column. */
+.readout-head {padding-inline-end: max(0px,calc(98px - (100vw - 100%)/2));flex-wrap:wrap;}
+@media(max-width:600px){.readout-head {align-items:flex-start;flex-direction:column;padding-inline-end:0}.readout-head .button{max-width:calc(100% - 66px)}}
+.sound-control {position:relative}
+.sound-toggle {
+  display:grid;place-items:center;width:38px;height:38px;padding:0;
+  background:var(--control-bg);border:1px solid var(--line);border-radius:10px;color:var(--text);
+}
+.sound-toggle svg {width:20px;height:20px}
+.sound-toggle:hover,.sound-toggle[aria-expanded=true],.sound-toggle.playing {
+  border-color:var(--accent);background:var(--selected-bg);color:var(--accent)
+}
+.sound-toggle.playing::after {content:'';position:absolute;right:5px;top:5px;width:6px;height:6px;background:currentColor;border-radius:50%}
+.sound-panel {
+  position:absolute;top:calc(100% + 9px);right:-45px;z-index:2;
+  width:min(298px,88vw);padding:16px;display:grid;gap:12px;
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  color:var(--text);box-shadow:0 12px 36px #10172b33;
+}
+.sound-panel strong {font-size:1rem}
+.sound-panel label {display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.88rem}
+.sound-panel input[type=range] {width:100%;margin:0;padding:0;height:24px;accent-color:var(--accent);cursor:pointer}
+.sound-panel output {font-variant-numeric:tabular-nums}
+.sound-panel .sound-play {min-height:40px;width:100%}
+.sound-panel [role=status]:empty {display:none}
+@media(min-width:1121px) and (max-width:1260px){.top-inner{gap:12px}.top nav{gap:4px}.top nav a{padding-inline:7px}}
+@media(max-width:365px){
+  .top .brand{font-size:1.17rem;gap:5px}
+  .top .brand-mark{width:26px;height:26px}
+  .header-controls{gap:4px}
+  .theme-toggle,.sound-toggle{width:34px;height:34px}
+  .sound-panel{right:-38px}
+  .locale-option{padding-inline:5px}
+}

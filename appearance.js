@@ -4,8 +4,8 @@
   const root = document.documentElement;
   const themeColor = document.querySelector('meta[name="theme-color"]');
   const names = root.lang === 'kk' ? {
-    light: 'Жарық тақырыпты қосу',
-    dark: 'Қараңғы тақырыпты қосу'
+    light: 'Ашық режимге ауысу',
+    dark: 'Қараңғы режимге ауысу'
   } : {
     light: 'Включить светлую тему',
     dark: 'Включить тёмную тему'

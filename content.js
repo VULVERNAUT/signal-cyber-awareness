@@ -616,14 +616,14 @@
     "https://support.google.com/android/answer/6160491?hl=ru"
   ],
   "routerFtc": ["FBI IC3 · Как защитить домашний роутер", "https://www.ic3.gov/PSA/2026/PSA260407"],
-  "refundFtc": ["Scamwatch · Обещания вернуть украденные деньги", "https://www.scamwatch.gov.au/types-of-scams/money-recovery-scams"],
-  "sellingFtc": ["Scamwatch · Мошенничество при покупке и продаже", "https://www.scamwatch.gov.au/types-of-scams/buying-and-selling-scams"],
+  "refundFtc": ["FBI IC3 · Лжеюристы и обещания вернуть деньги (англ.)", "https://www.ic3.gov/PSA/2024/psa240624"],
+  "sellingFtc": ["FBI IC3 · Мошенничество при покупках и продажах в интернете (англ.)", "https://www.ic3.gov/PSA/2023/PSA231115"],
   "backupAcsc": [
-    "Австралийский центр кибербезопасности · Копирование и восстановление облачных данных",
-    "https://www.cyber.gov.au/publication/cloud-shared-responsibility-model-guidance-for-individuals-and-small-and-medium-businesses"
+    "Центр кибербезопасности Канады · Резервное копирование данных (англ.)",
+    "https://www.cyber.gc.ca/en/guidance/tips-backing-your-information-itsap40002"
   ],
   "techFtc": ["Полиция ВКО · Лжесотрудники и вредоносные приложения", "https://www.gov.kz/org/qriim/press/news/details/1149158?lang=ru"],
-  "mfaFtc": ["ACSC · Многофакторная аутентификация", "https://www.cyber.gov.au/publication/personal-cyber-security-handbook/core-cyber-security-tips"],
+  "mfaFtc": ["Google · Подтверждение входа с помощью уведомлений", "https://support.google.com/accounts/answer/7026266?hl=ru"],
   "deliveryKz": [
     "Gov.kz · Мошенничество с доставкой",
     "https://www.gov.kz/situations/733/1743?lang=ru"

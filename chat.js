@@ -64,10 +64,9 @@
     });};
     document.head.append(script);
   }
-  function renderCard(id){
+  function renderCard(id,container=bubble(null)){
     const t=topics.find(item=>item.id===id);
-    if(!t){bubble(response.unknown);return;}
-    const container=bubble(null);
+    if(!t){container.append(el('p',response.unknown));return;}
     container.append(el('strong',t.title),el('p',t.lead));
     const list=el('ol');t.steps.forEach(step=>list.append(el('li',step)));
     const refs=el('p',null,'sources');t.sources.forEach(key=>refs.append(link(...sources[key])));
@@ -76,8 +75,7 @@
     if(plan)refs.append(link(say('Что делать сейчас','Қазір не істеу керек?'),'response.html#'+plan.id));
     container.append(list,refs);
   }
-  function renderCase(advice){
-    const container=bubble(null);
+  function renderCase(advice,container=bubble(null)){
     for(const paragraph of advice.paragraphs)container.append(el('p',paragraph));
     const refs=el('p',null,'sources');
     if(advice.plan){
@@ -168,8 +166,23 @@
     retryButton=action;
     const controls=el('p',null,'sources');controls.append(action);container.append(controls);
     if(!continuation){
+      // Keep fallback content in the retry notice so a successful retry replaces it.
+      const local=el('section',null,'local-advice');
+      local.append(el('strong',say('Подсказка из справочника','Анықтамалықтан кеңес')));
       const routes=navigation.suggested(question);
-      if(routes.length)destinations(container,routes,question);
+      const advice=window.signalCaseAdvice?.(question,lang,null);
+      const id=decide(question).ids?.[0];
+      if(routes.length){
+        const item=navigation.entries[routes[0]];
+        local.append(el('p',item.detail||item.label));
+        destinations(local,routes,question);
+      } else if(advice)renderCase(advice,local);
+      else if(id)renderCard(id,local);
+      else {
+        local.append(el('p',guidePrompt(question)));
+        destinations(local,['guide','response'],question);
+      }
+      container.append(local);
     }
   }
   async function send(question,focus=true,retryNotice=null){
@@ -228,7 +241,11 @@
       pending?.remove();
       if(attempted&&verification&&widget!==null){window.turnstile.reset(widget);label();}
       buttons.forEach(b=>{b.disabled=false;});busy=false;
-      messages.scrollTop=messages.scrollHeight;
+      // Long replies should start at the label, including the retry notice.
+      const latest=messages.lastElementChild;
+      if(latest && latest.offsetHeight>messages.clientHeight-24){
+        messages.scrollTop+=latest.getBoundingClientRect().top-messages.getBoundingClientRect().top-10;
+      }else messages.scrollTop=messages.scrollHeight;
       if(dialog.open)(focus?field:messages).focus({preventScroll:true});
     }
   }
