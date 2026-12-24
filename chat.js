@@ -6,6 +6,7 @@
   const kk=lang==='kk';
   const say=(ru,kz)=>kk?kz:ru;
   const field=$('#question'), messages=$('#messages'), mode=$('#mode');
+  const examplesPanel=dialog.querySelector('.quick');
   const resizeButton=dialog.querySelector('.chat-resize');
   if(resizeButton){
     const expandLabel=resizeButton.getAttribute('aria-label');
@@ -47,7 +48,12 @@
     }
     return response.unknown;
   }
-  function reset(){continuation='';lastRoutes=[];guideCase=null;retryButton=null;messages.replaceChildren();bubble(greeting());}
+  function reset(){
+    continuation='';lastRoutes=[];guideCase=null;retryButton=null;
+    messages.replaceChildren();
+    bubble(greeting());
+    if(examplesPanel)examplesPanel.hidden=false;
+  }
   function label(){
     mode.textContent=verification&&!challenge?say('Для ИИ нужна проверка','ЖИ үшін тексеруден өтіңіз'):gemini?say('Gemini · ИИ-ассистент','Gemini · ЖИ көмекші'):active?say('Подбор темы с ИИ','Тақырыпты ЖИ таңдайды'):say('Режим справочника','Анықтамалық режимі');
   }
@@ -189,6 +195,7 @@
     question=question.trim();
     if(busy||!question)return;
     busy=true;
+    if(examplesPanel)examplesPanel.hidden=true;
     retryButton?.remove();retryButton=null;
     retryNotice?.remove();
     const buttons=[...$$('.quick button'),$('.send'),$('#reset-chat')];
