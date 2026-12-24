@@ -41,6 +41,20 @@
     group = button.dataset.filter;
     filter();
   });
+  // Forget the deep link only when its own disclosure is closed.
+  grid.addEventListener('toggle', event => {
+    const details = event.target;
+    if (!details.matches('details') || details.open) return;
+    const card = details.closest('.guide-item');
+    if (!card || location.hash !== '#' + card.id) return;
+    const oldURL = location.href;
+    const url = new URL(oldURL);
+    url.hash = '';
+    history.replaceState(history.state, '', url);
+    // replaceState does not notify the language switcher.
+    window.dispatchEvent(new HashChangeEvent('hashchange', {oldURL, newURL: url.href}));
+  }, true);
+
   input.addEventListener('input', filter);
   filter();
   openAnchor();
